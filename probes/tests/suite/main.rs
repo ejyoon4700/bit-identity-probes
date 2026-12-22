@@ -2,4 +2,5 @@
 
 mod arithmetic;
 mod common;
+mod edge_cases;
 mod elementary;
