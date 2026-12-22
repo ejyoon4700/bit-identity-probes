@@ -1,0 +1,99 @@
+# The tables below stand in the workspace's Cargo.toml; every member crate holds
+#   edition.workspace = true
+#   [lints]
+#   workspace = true
+# The standard is rustfmt's defaults and every warning of rustc and clippy, which
+# `.cargo/config.toml` turns into errors. The first group of each table is the part of the
+# standard the tools check only when asked; each later group goes beyond the standard,
+# headed by the line of the coding guidelines it enforces. An exception is
+# `#[expect(<lint>, reason = "…")]` on the smallest item, never `#[allow]`.
+
+[workspace]
+resolver = "3"
+members = ["probes"]
+# Another author's crate stands as it came: cargo makes a member of every crate a path leads
+# to inside the workspace's folder, and a member is formatted and linted.
+exclude = ["vendor"]
+
+[workspace.package]
+edition = "2024"
+
+[workspace.lints.rust]
+# The standard: a public item is documented and prints itself
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+# Contracts: type and constructor invariants
+unsafe_code = "forbid"
+unreachable_pub = "deny"
+# Simplicity: nothing unused stays
+unused_qualifications = "deny"
+# Names and values: code text is English
+non_ascii_idents = "deny"
+
+[workspace.lints.clippy]
+# The standard: a failure and a panic are documented; a module with children is `name.rs`
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+mod_module_files = "deny"
+# The standard: `iter` returns an iterator and comes with `IntoIterator`; `Eq` beside `PartialEq`
+iter_not_returning_iterator = "deny"
+iter_without_into_iter = "deny"
+derive_partial_eq_without_eq = "deny"
+# Defensive code: no crash and no placeholder in place of a registered error
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+# Contracts: a condition no data can reach is an assertion that names its guarantee
+missing_assert_message = "deny"
+# Transparency: an error keeps its kind and reaches its caller
+let_underscore_must_use = "deny"
+map_err_ignore = "deny"
+# Contracts: a state that cannot happen cannot be written
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"
+as_conversions = "deny"
+fn_params_excessive_bools = "deny"
+struct_excessive_bools = "deny"
+# Correctness: a number keeps its value and its order
+float_cmp = "deny"
+float_cmp_const = "deny"
+lossy_float_literal = "deny"
+iter_over_hash_type = "deny"
+host_endian_bytes = "deny"
+# Simplicity: the shortest form that gives the same result
+dbg_macro = "deny"
+redundant_clone = "deny"
+needless_pass_by_value = "deny"
+semicolon_if_nothing_returned = "deny"
+# Changing code: a search finds every reader of a name
+wildcard_imports = "deny"
+enum_glob_use = "deny"
+# Maintainability: a function stays small and flat
+too_many_lines = "deny"
+excessive_nesting = "deny"
+# Tests: a test the plain run leaves out says which kind it is; a test's name states what
+# holds and an expected panic names its message
+ignore_without_reason = "deny"
+redundant_test_prefix = "deny"
+should_panic_without_expect = "deny"
+# A check is answered, not silenced
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+# Transparency: an integer that overflows stops the run instead of wrapping
+overflow-checks = true
+
+[profile.dev]
+# Build speed on Windows: line numbers without the full debug information
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+# Test speed while the work goes on: every dependency is optimized, the workspace's own crates
+# are not
+opt-level = 3

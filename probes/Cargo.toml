@@ -1,0 +1,13 @@
+[package]
+name = "bit-identity-probes"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# The mathematical library under test: the same Rust source on every system, its
+# processor-specific code switched off.
+libm = { version = "=0.2.16", default-features = false }
