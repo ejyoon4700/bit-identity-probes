@@ -9,6 +9,8 @@ permissions:
   contents: read
 jobs:
   test:
+    # The private mirror receives the same tags: its runs would repeat this one at a charge.
+    if: github.event.repository.private == false
     strategy:
       fail-fast: false
       matrix:
