@@ -1,33 +1,12 @@
 //! The elementary functions of the mathematical library over a grid of arguments.
 
-/// The leading digits of the grid's arguments.
-const MANTISSAS: [f64; 5] = [1.0, 1.1, 1.3, 1.7, 1.9];
-/// How often a mantissa is halved to give its least magnitude.
-const HALVINGS: u32 = 30;
-/// The magnitudes of one mantissa, each eight times the one before.
-const STEPS: u32 = 21;
+use crate::grid::magnitudes;
+
 /// The exponents a base is raised to.
 const EXPONENTS: [f64; 3] = [-2.5, 0.5, 3.7];
 
 /// A function of the library that takes one argument.
 type OfOneArgument = fn(f64) -> f64;
-
-/// The grid's positive arguments: each mantissa from two to the power of minus thirty up to two
-/// to the power of thirty, made by exact halving and multiplying.
-fn magnitudes() -> Vec<f64> {
-    let mut all = Vec::new();
-    for mantissa in MANTISSAS {
-        let mut value = mantissa;
-        for _ in 0..HALVINGS {
-            value /= 2.0;
-        }
-        for _ in 0..STEPS {
-            all.push(value);
-            value *= 8.0;
-        }
-    }
-    all
-}
 
 /// Every finite result of the functions over the grid, a line a result: the function's name, its
 /// arguments and its value, parted by tabs, each number in seventeen significant digits.
