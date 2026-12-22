@@ -8,5 +8,6 @@ fn the_table_of_the_elementary_functions_is_the_kept_one() {
     let result = table();
 
     let kept = common::kept("elementary.txt", &result).expect("the kept result is read");
-    assert_eq!(result, kept, "elementary.txt against the kept result");
+    let difference = common::first_difference(&result, &kept);
+    assert_eq!(difference, None, "elementary.txt against the kept result");
 }
