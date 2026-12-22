@@ -1,0 +1,3 @@
+# The compiler is one release, named: the build is part of the result.
+[toolchain]
+channel = "1.100.0"

@@ -1,0 +1,3 @@
+# Stands beside the workspace's Cargo.toml. Read by rustfmt run on a file; `cargo fmt`
+# passes each crate's own edition.
+edition = "2024"

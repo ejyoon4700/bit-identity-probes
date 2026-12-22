@@ -1,0 +1,185 @@
+# Stands beside the workspace's Cargo.toml.
+
+# Tests may crash on purpose.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+# The standard: a public item is read as any other, and an acronym is one word (`Uuid`).
+avoid-breaking-exported-api = false
+upper-case-acronyms-aggressive = true
+
+# Maintainability: a function stays small and flat. The nesting counts every block: a module,
+# an `impl` and a function's body among them, so 6 leaves a method four levels of control flow.
+too-many-lines-threshold = 100
+too-many-arguments-threshold = 4
+excessive-nesting-threshold = 6
+max-fn-params-bools = 1
+max-struct-bools = 2
+
+disallowed-methods = [
+  # Transparency: a failure is not turned into a value nobody chose.
+  { path = "core::result::Result::unwrap_or", reason = "a fallback the result does not record; return the error" },
+  { path = "core::result::Result::unwrap_or_default", reason = "a fallback the result does not record; return the error" },
+  { path = "core::result::Result::unwrap_or_else", reason = "a fallback the result does not record; return the error" },
+  { path = "core::result::Result::map_or", reason = "a fallback the result does not record; return the error" },
+  { path = "core::result::Result::map_or_else", reason = "a fallback the result does not record; return the error" },
+  { path = "core::result::Result::ok", reason = "the error's kind is dropped; return it or match on it" },
+  # Defensive code: an absent value is not replaced by a default nobody named.
+  { path = "core::option::Option::unwrap_or_default", reason = "a default nobody named; write the value out with unwrap_or, or return the absence" },
+  # Contracts: ownership is stated, not dodged.
+  { path = "alloc::boxed::Box::leak", reason = "a lifetime is not patched by leaking" },
+  # Correctness: no order is taken from a hash table.
+  { path = "std::collections::HashMap::iter", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::iter_mut", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::keys", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::values", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::values_mut", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::into_keys", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::into_values", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashMap::drain", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashSet::iter", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  { path = "std::collections::HashSet::drain", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  { path = "std::collections::HashSet::union", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  { path = "std::collections::HashSet::intersection", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  { path = "std::collections::HashSet::difference", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  { path = "std::collections::HashSet::symmetric_difference", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  # Correctness: a random stream is the same on every machine; none comes from the thread.
+  { path = "rand::rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::thread_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::random", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::random_range", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::random_bool", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::random_ratio", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::random_iter", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::fill", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::make_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::SeedableRng::from_os_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::SeedableRng::try_from_os_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand_core::SeedableRng::from_os_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand_core::SeedableRng::try_from_os_rng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  # Correctness: a reduction gives the same bits on 1 thread or 64; rayon's split by load.
+  { path = "rayon::iter::ParallelIterator::reduce", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::reduce_with", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::try_reduce", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::try_reduce_with", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::fold", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::try_fold", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::sum", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::product", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::min", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::min_by", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::min_by_key", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::max", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::max_by", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::max_by_key", reason = "split by load; fix the chunks by data size and combine them in a fixed tree", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::find_any", reason = "which element is found depends on the threads; find_first fixes it", allow-invalid = true },
+  { path = "rayon::iter::ParallelIterator::find_map_any", reason = "which element is found depends on the threads; find_map_first fixes it", allow-invalid = true },
+  { path = "rayon::iter::IndexedParallelIterator::position_any", reason = "which element is found depends on the threads; position_first fixes it", allow-invalid = true },
+  # Correctness: a zero keeps its sign; these may return either zero for equal operands.
+  { path = "f64::max", reason = "either zero may come back; one function of the project states the result" },
+  { path = "f64::min", reason = "either zero may come back; one function of the project states the result" },
+  { path = "f64::clamp", reason = "either zero may come back; one function of the project states the result" },
+  { path = "f32::max", reason = "either zero may come back; one function of the project states the result" },
+  { path = "f32::min", reason = "either zero may come back; one function of the project states the result" },
+  { path = "f32::clamp", reason = "either zero may come back; one function of the project states the result" },
+  # Correctness: a computed number has the same bits on every machine; these go to the
+  # platform's math library or leave their result unspecified; the bundled library is called.
+  { path = "f64::sin", reason = "platform math: call the bundled library" },
+  { path = "f64::cos", reason = "platform math: call the bundled library" },
+  { path = "f64::tan", reason = "platform math: call the bundled library" },
+  { path = "f64::asin", reason = "platform math: call the bundled library" },
+  { path = "f64::acos", reason = "platform math: call the bundled library" },
+  { path = "f64::atan", reason = "platform math: call the bundled library" },
+  { path = "f64::atan2", reason = "platform math: call the bundled library" },
+  { path = "f64::sin_cos", reason = "platform math: call the bundled library" },
+  { path = "f64::sinh", reason = "platform math: call the bundled library" },
+  { path = "f64::cosh", reason = "platform math: call the bundled library" },
+  { path = "f64::tanh", reason = "platform math: call the bundled library" },
+  { path = "f64::asinh", reason = "platform math: call the bundled library" },
+  { path = "f64::acosh", reason = "platform math: call the bundled library" },
+  { path = "f64::atanh", reason = "platform math: call the bundled library" },
+  { path = "f64::exp", reason = "platform math: call the bundled library" },
+  { path = "f64::exp2", reason = "platform math: call the bundled library" },
+  { path = "f64::exp_m1", reason = "platform math: call the bundled library" },
+  { path = "f64::ln", reason = "platform math: call the bundled library" },
+  { path = "f64::ln_1p", reason = "platform math: call the bundled library" },
+  { path = "f64::log", reason = "platform math: call the bundled library" },
+  { path = "f64::log2", reason = "platform math: call the bundled library" },
+  { path = "f64::log10", reason = "platform math: call the bundled library" },
+  { path = "f64::powf", reason = "platform math: call the bundled library" },
+  { path = "f64::powi", reason = "platform math: call the bundled library" },
+  { path = "f64::cbrt", reason = "platform math: call the bundled library" },
+  { path = "f64::hypot", reason = "platform math: call the bundled library" },
+  { path = "f64::to_degrees", reason = "unspecified precision: write the multiplication out" },
+  { path = "f64::to_radians", reason = "unspecified precision: write the multiplication out" },
+  { path = "f64::mul_add", reason = "a * b + c is written out, so one form computes it everywhere" },
+  { path = "f64::algebraic_add", reason = "not deterministic by its contract" },
+  { path = "f64::algebraic_sub", reason = "not deterministic by its contract" },
+  { path = "f64::algebraic_mul", reason = "not deterministic by its contract" },
+  { path = "f64::algebraic_div", reason = "not deterministic by its contract" },
+  { path = "f64::algebraic_rem", reason = "not deterministic by its contract" },
+  { path = "f32::sin", reason = "platform math: call the bundled library" },
+  { path = "f32::cos", reason = "platform math: call the bundled library" },
+  { path = "f32::tan", reason = "platform math: call the bundled library" },
+  { path = "f32::asin", reason = "platform math: call the bundled library" },
+  { path = "f32::acos", reason = "platform math: call the bundled library" },
+  { path = "f32::atan", reason = "platform math: call the bundled library" },
+  { path = "f32::atan2", reason = "platform math: call the bundled library" },
+  { path = "f32::sin_cos", reason = "platform math: call the bundled library" },
+  { path = "f32::sinh", reason = "platform math: call the bundled library" },
+  { path = "f32::cosh", reason = "platform math: call the bundled library" },
+  { path = "f32::tanh", reason = "platform math: call the bundled library" },
+  { path = "f32::asinh", reason = "platform math: call the bundled library" },
+  { path = "f32::acosh", reason = "platform math: call the bundled library" },
+  { path = "f32::atanh", reason = "platform math: call the bundled library" },
+  { path = "f32::exp", reason = "platform math: call the bundled library" },
+  { path = "f32::exp2", reason = "platform math: call the bundled library" },
+  { path = "f32::exp_m1", reason = "platform math: call the bundled library" },
+  { path = "f32::ln", reason = "platform math: call the bundled library" },
+  { path = "f32::ln_1p", reason = "platform math: call the bundled library" },
+  { path = "f32::log", reason = "platform math: call the bundled library" },
+  { path = "f32::log2", reason = "platform math: call the bundled library" },
+  { path = "f32::log10", reason = "platform math: call the bundled library" },
+  { path = "f32::powf", reason = "platform math: call the bundled library" },
+  { path = "f32::powi", reason = "platform math: call the bundled library" },
+  { path = "f32::cbrt", reason = "platform math: call the bundled library" },
+  { path = "f32::hypot", reason = "platform math: call the bundled library" },
+  { path = "f32::to_degrees", reason = "unspecified precision: write the multiplication out" },
+  { path = "f32::to_radians", reason = "unspecified precision: write the multiplication out" },
+  { path = "f32::mul_add", reason = "a * b + c is written out, so one form computes it everywhere" },
+  { path = "f32::algebraic_add", reason = "not deterministic by its contract" },
+  { path = "f32::algebraic_sub", reason = "not deterministic by its contract" },
+  { path = "f32::algebraic_mul", reason = "not deterministic by its contract" },
+  { path = "f32::algebraic_div", reason = "not deterministic by its contract" },
+  { path = "f32::algebraic_rem", reason = "not deterministic by its contract" },
+]
+
+disallowed-types = [
+  # Contracts: ownership is stated, not dodged.
+  { path = "alloc::rc::Rc", reason = "relations are ids or indices; shared ownership needs the user's word" },
+  { path = "core::cell::RefCell", reason = "the borrow checker is answered by the data's shape, not at run time" },
+  # Correctness: no order is taken from a hash table; an ordered collection stands in its place.
+  { path = "std::collections::HashMap", reason = "a hash table's order differs from run to run; use a BTreeMap" },
+  { path = "std::collections::HashSet", reason = "a hash table's order differs from run to run; use a BTreeSet" },
+  # Correctness: a hash and a random stream are the same on every machine.
+  { path = "std::hash::DefaultHasher", reason = "its algorithm is not specified; name a fixed hash" },
+  { path = "rand::rngs::StdRng", reason = "not portable; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::rngs::SmallRng", reason = "not portable; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::rngs::ThreadRng", reason = "seeded by the system; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::rngs::SysRng", reason = "the system's own source; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand::rngs::OsRng", reason = "the system's own source; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "rand_core::OsRng", reason = "the system's own source; a counter-based generator fixes the stream", allow-invalid = true },
+  { path = "getrandom::SysRng", reason = "the system's own source; a counter-based generator fixes the stream", allow-invalid = true },
+  # Correctness: a random stream does not depend on the thread count; PCG's streams correlate.
+  # An alias is named as its type is: clippy reads the name as it is written.
+  { path = "rand_pcg::Pcg32", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Pcg64", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Pcg64Mcg", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Pcg64Dxsm", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Lcg64Xsh32", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Lcg128Xsl64", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Mcg128Xsl64", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+  { path = "rand_pcg::Lcg128CmDxsm64", reason = "not counter-based, and its streams correlate; use a counter-based generator", allow-invalid = true },
+]

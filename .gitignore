@@ -9,5 +9,8 @@ desktop.ini
 # The project's scratch folder is never committed
 scratch/
 
+# What cargo builds
+target/
+
 # Claude Code's folder holds this machine's settings and links
 .claude/

@@ -1,0 +1,4 @@
+# Stands at .cargo/config.toml of the workspace. Cargo reads it from the folder a command
+# is run in, not from the manifest: a command run from elsewhere sets CARGO_BUILD_WARNINGS=deny.
+[build]
+warnings = "deny"
