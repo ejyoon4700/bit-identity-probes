@@ -7,7 +7,7 @@ use std::hint::black_box;
 use crate::grid::magnitudes;
 
 /// The magnitudes every function is given, from zero up.
-const EDGES: [f64; 21] = [
+pub(crate) const EDGES: [f64; 21] = [
     0.0,
     // The least subnormal number, one amid them and the greatest.
     f64::from_bits(1),
@@ -37,7 +37,7 @@ const EDGES: [f64; 21] = [
 ];
 
 /// Magnitudes halfway between two whole numbers, with neighbours of the smaller ones.
-const HALVES: [f64; 12] = [
+pub(crate) const HALVES: [f64; 12] = [
     0.5_f64.next_down(),
     0.5,
     0.5_f64.next_up(),

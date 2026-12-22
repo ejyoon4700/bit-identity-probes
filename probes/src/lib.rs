@@ -3,4 +3,5 @@
 pub mod arithmetic;
 pub mod edge_cases;
 pub mod elementary;
+pub mod expressions;
 mod grid;
