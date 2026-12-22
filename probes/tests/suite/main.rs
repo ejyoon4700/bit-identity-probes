@@ -1,4 +1,5 @@
 //! The crate's tests through its public interface, one binary.
 
+mod arithmetic;
 mod common;
 mod elementary;
