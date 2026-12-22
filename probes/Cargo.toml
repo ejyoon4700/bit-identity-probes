@@ -8,6 +8,7 @@ publish = false
 workspace = true
 
 [dependencies]
-# The mathematical library under test: the same Rust source on every system, its
-# processor-specific code switched off.
-libm = { version = "=0.2.16", default-features = false }
+# The mathematical library under test: the same Rust source on every system. The feature keeps
+# the crate's processor-specific code out even where another crate of a build switches its
+# feature `arch` on.
+libm = { version = "=0.2.16", features = ["force-soft-floats"] }
