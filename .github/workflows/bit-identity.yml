@@ -1,0 +1,21 @@
+# Runs every probe on six systems against the same committed kept results, so six passing jobs
+# agree with each other bit for bit. Runs once for each release tag, or when started by hand.
+name: bit-identity
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-26-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustc -vV
+      - run: cargo test --release --locked --workspace -- --include-ignored
