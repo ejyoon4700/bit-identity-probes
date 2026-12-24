@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows Keep a
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-24
+
 ### Added
 - tabulate further library functions (probes)
 
