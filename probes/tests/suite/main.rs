@@ -5,3 +5,4 @@ mod common;
 mod edge_cases;
 mod elementary;
 mod expressions;
+mod library_functions;
