@@ -4,6 +4,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+/// How many of the lines that differ are written out.
+const SHOWN: usize = 10;
+
 /// Reads a kept result of `tests/kept/`, having written `result` under the same name into the
 /// build's folder for whoever reads a difference.
 pub(crate) fn kept(name: &str, result: &str) -> io::Result<String> {
@@ -17,24 +20,32 @@ pub(crate) fn kept(name: &str, result: &str) -> io::Result<String> {
     fs::read_to_string(path)
 }
 
-/// The first line in which a result differs from the kept text, by its number and both texts; none
-/// where the two are the same whole.
-pub(crate) fn first_difference(result: &str, kept: &str) -> Option<String> {
+/// The lines in which a result differs from the kept text, compared place by place: how many they
+/// are, then the first of them, each with its number and both texts; empty where the two are the
+/// same whole.
+pub(crate) fn differences(result: &str, kept: &str) -> String {
     let mut found = result.split('\n');
     let mut expected = kept.split('\n');
-    let mut number = 0;
-    loop {
-        number += 1;
-        match (expected.next(), found.next()) {
-            (None, None) => return None,
-            (kept_line, found_line) if kept_line == found_line => {}
-            (kept_line, found_line) => {
-                return Some(format!(
-                    "line {number}: kept {kept_line:?}, found {found_line:?}"
+    let mut count = 0;
+    let mut shown = String::new();
+    for number in 1.. {
+        let (kept_line, found_line) = (expected.next(), found.next());
+        if kept_line.is_none() && found_line.is_none() {
+            break;
+        }
+        if kept_line != found_line {
+            count += 1;
+            if count <= SHOWN {
+                shown.push_str(&format!(
+                    "\nline {number}: kept {kept_line:?}, found {found_line:?}"
                 ));
             }
         }
     }
+    if count == 0 {
+        return shown;
+    }
+    format!("{count} lines differ, the first of them:{shown}")
 }
 
 /// The folder of the build's output that this package's tests write into, by what is written.
