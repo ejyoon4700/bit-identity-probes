@@ -2,6 +2,7 @@
 //! the ways to more accuracy that rest on the exact rounding of every operation, loops that
 //! divide and take square roots, decimal text and the conversions between number types.
 
+mod factors;
 mod pairs;
 mod ranges;
 
@@ -9,7 +10,7 @@ use std::array;
 // Without it the release build computes a constant argument's result while compiling.
 use std::hint::black_box;
 use std::num::ParseFloatError;
-use std::ops::{Add, Mul, RangeInclusive, Sub};
+use std::ops::{Add, Mul, Neg, RangeInclusive, Sub};
 
 use crate::grid::magnitudes;
 
@@ -285,6 +286,7 @@ pub fn table() -> Result<String, ParseFloatError> {
     push_sums(&mut text);
     push_doubles(&mut text);
     pairs::push_pairs(&mut text);
+    factors::push_factors(&mut text);
     push_loops(&mut text);
     push_decimals(&mut text)?;
     push_conversions(&mut text);
@@ -402,7 +404,9 @@ fn push_shapes(text: &mut String) {
 }
 
 /// What the error-free transformations act on: one number, or several one by one.
-trait Number: Copy + Add<Output = Self> + Sub<Output = Self> + Mul<Output = Self> {
+trait Number:
+    Copy + Add<Output = Self> + Sub<Output = Self> + Mul<Output = Self> + Neg<Output = Self>
+{
     /// The value in every place.
     fn every(value: f64) -> Self;
 }

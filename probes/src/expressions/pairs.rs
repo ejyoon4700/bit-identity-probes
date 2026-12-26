@@ -2,17 +2,17 @@
 //! computations made of them, and the error of a product found in two ways.
 
 use std::hint::black_box;
-use std::ops::{Add, Mul, Sub};
+use std::ops::{Add, Mul, Neg, Sub};
 
 use super::{
     Double, Number, number, numbers, push_line, quick_two_sum, two_product, two_sum, with_exponent,
 };
 
 /// How many accumulators a list is summed in: term i goes to accumulator i modulo this.
-const LANES: usize = 4;
+pub(super) const LANES: usize = 4;
 /// The lengths of the lists that are summed: every tail, and longer lists with a tail of none and
 /// of one.
-const LENGTHS: [u64; 11] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 1001];
+pub(super) const LENGTHS: [u64; 11] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 1001];
 
 /// How many points a line is put through, and the step from one abscissa to the next.
 const POINTS: u32 = 20;
@@ -26,8 +26,8 @@ const POINT_SETS: [[f64; 3]; 5] = [
     [-5123.7, -88.25, -47.3],
 ];
 /// How many values the moments are taken of, and what each set of them lies about.
-const VALUES: u32 = 50;
-const VALUE_CENTRES: [f64; 5] = [1000.1, -273.15, 98_765.4, 31.7, 1e6];
+pub(super) const VALUES: u32 = 50;
+pub(super) const VALUE_CENTRES: [f64; 5] = [1000.1, -273.15, 98_765.4, 31.7, 1e6];
 
 /// Exponents of two numbers at the ends of the range in which both ways to a product's error are
 /// exact: each number below two to the power of 996, the exponents' sum from -970 to 1021.
@@ -48,7 +48,7 @@ const EXACT_PRODUCTS: [[f64; 2]; 3] = [[1.5, 2.0], [-3.0, 0.375], [-134_217_729.
 
 /// Four numbers, one for each accumulator, on which an operation acts one by one.
 #[derive(Clone, Copy)]
-struct Quad([f64; LANES]);
+pub(super) struct Quad(pub(super) [f64; LANES]);
 
 impl Add for Quad {
     type Output = Self;
@@ -83,6 +83,14 @@ impl Mul for Quad {
     }
 }
 
+impl Neg for Quad {
+    type Output = Self;
+
+    fn neg(self) -> Self {
+        Self(self.0.map(|x| -x))
+    }
+}
+
 impl Number for Quad {
     fn every(value: f64) -> Self {
         Self([value; LANES])
@@ -110,7 +118,7 @@ fn sum((x, x_tail): Double, (y, y_tail): Double) -> Double {
 
 /// The sum of two pairs by one error-free sum, the tails added plainly: shorter, and as exact only
 /// where the heads do not cancel.
-fn short_sum((x, x_tail): Double, (y, y_tail): Double) -> Double {
+pub(super) fn short_sum<T: Number>((x, x_tail): (T, T), (y, y_tail): (T, T)) -> (T, T) {
     let (head, error) = two_sum(x, y);
     quick_two_sum(head, error + (x_tail + y_tail))
 }
@@ -121,7 +129,7 @@ fn difference(x: Double, (y, y_tail): Double) -> Double {
 }
 
 /// The product of two pairs left as it comes: its two parts may overlap.
-fn loose_product<T: Number>((x, x_tail): (T, T), (y, y_tail): (T, T)) -> (T, T) {
+pub(super) fn loose_product<T: Number>((x, x_tail): (T, T), (y, y_tail): (T, T)) -> (T, T) {
     let (head, error) = two_product(x, y);
     (head, error + (x * y_tail + x_tail * y))
 }
@@ -151,7 +159,7 @@ fn root(x: Double) -> Double {
 }
 
 /// A running sum with a term added: the heads without error, the tails and that error plainly.
-fn gathered<T: Number>((head, tail): (T, T), (term, term_tail): (T, T)) -> (T, T) {
+pub(super) fn gathered<T: Number>((head, tail): (T, T), (term, term_tail): (T, T)) -> (T, T) {
     let (next, error) = two_sum(head, term);
     (next, tail + (term_tail + error))
 }
@@ -166,7 +174,7 @@ fn operands(place: u64) -> [Double; 2] {
 /// The pairs the operations are given: at 24 places the rule's, at eight the second's head
 /// the first's taken away whole, at eight all but its last place, with a third of the tail, so that
 /// what the tails' sum loses shows.
-fn cases() -> Vec<[Double; 2]> {
+pub(super) fn cases() -> Vec<[Double; 2]> {
     let mut all: Vec<[Double; 2]> = (1..=24).map(operands).collect();
     for place in 25..=32 {
         let [x, _] = operands(place);
@@ -236,7 +244,7 @@ fn padded(rest: &[f64], pad: f64) -> Quad {
 }
 
 /// Takes a list by fours in order, its last terms filled up with `pad`.
-fn by_fours(list: &[f64], pad: f64, mut step: impl FnMut(Quad)) {
+pub(super) fn by_fours(list: &[f64], pad: f64, mut step: impl FnMut(Quad)) {
     let (blocks, rest) = list.as_chunks::<LANES>();
     for &block in blocks {
         step(Quad(block));
@@ -247,7 +255,7 @@ fn by_fours(list: &[f64], pad: f64, mut step: impl FnMut(Quad)) {
 }
 
 /// Takes two lists of one length by fours in order, the last terms of each filled up with its pad.
-fn both_by_fours([x, y]: [&[f64]; 2], pads: [f64; 2], mut step: impl FnMut(Quad, Quad)) {
+pub(super) fn both_by_fours([x, y]: [&[f64]; 2], pads: [f64; 2], mut step: impl FnMut(Quad, Quad)) {
     let (x_blocks, x_rest) = x.as_chunks::<LANES>();
     let (y_blocks, y_rest) = y.as_chunks::<LANES>();
     for (&x_block, &y_block) in x_blocks.iter().zip(y_blocks) {
@@ -260,7 +268,7 @@ fn both_by_fours([x, y]: [&[f64]; 2], pads: [f64; 2], mut step: impl FnMut(Quad,
 }
 
 /// Four accumulators, all zero, each a pair.
-fn empty() -> (Quad, Quad) {
+pub(super) fn empty() -> (Quad, Quad) {
     (Quad::every(0.0), Quad::every(0.0))
 }
 
@@ -309,24 +317,30 @@ fn halved(list: &[f64], again: impl Fn(f64) -> f64) -> Vec<f64> {
         .collect()
 }
 
+/// The lists of one length that are summed in four accumulators, by their kind: the terms, their
+/// factors in the sum of products and their factors in the sum of pairs. In the cancelling kind the
+/// later half nearly takes the earlier one away.
+pub(super) fn four_lists(length: u64) -> [(&'static str, [Vec<f64>; 3]); 2] {
+    let x = numbers(1..=length, 20);
+    let y = numbers(2001..=2000 + length, 20);
+    let z = numbers(4001..=4000 + length, 20);
+    let taken = halved(&x, |x| -x.next_up());
+    let same = |list: &[f64]| halved(list, |x| x);
+    [
+        ("cancelling", [taken, same(&y), same(&z)]),
+        ("spread", [x, y, z]),
+    ]
+}
+
 /// Adds the lines of the three sums in four accumulators: the kind of list, its length and the sum,
-/// in two parts where it is a pair. In the second kind the later half nearly takes the earlier one
-/// away.
+/// in two parts where it is a pair.
 fn push_four_accumulators(text: &mut String) {
     for length in LENGTHS {
-        let x = numbers(1..=length, 20);
-        let y = numbers(2001..=2000 + length, 20);
-        let z = numbers(4001..=4000 + length, 20);
-        let taken = halved(&x, |x| -x.next_up());
-        let same = |list: &[f64]| halved(list, |x| x);
-        for (kind, x, y, z) in [
-            ("cancelling", &taken, &same(&y), &same(&z)),
-            ("spread", &x, &y, &z),
-        ] {
+        for (kind, [x, y, z]) in four_lists(length) {
             let (heads, tails): (Vec<f64>, Vec<f64>) =
-                x.iter().zip(z).map(|(&x, &z)| two_product(x, z)).unzip();
-            let plain = four_sum(x);
-            let (dot, dot_tail) = four_dot(x, y);
+                x.iter().zip(&z).map(|(&x, &z)| two_product(x, z)).unzip();
+            let plain = four_sum(&x);
+            let (dot, dot_tail) = four_dot(&x, &y);
             let (pairs, pairs_tail) = four_pair_sum(&heads, &tails);
             text.push_str(&format!("four-sum\t{kind}\t{length}\t{plain:.16e}\n"));
             text.push_str(&format!(
@@ -424,17 +438,22 @@ fn four_powers(list: &[f64], mean: f64) -> [Double; 4] {
     sums.map(joined)
 }
 
+/// The values of a set the moments are taken of, by its number and what they lie about.
+pub(super) fn values_about(set: u64, centre: f64) -> Vec<f64> {
+    let first = 1000 * (set + 1);
+    numbers(first..=first + u64::from(VALUES) - 1, 2)
+        .iter()
+        .map(|x| centre + x)
+        .collect()
+}
+
 /// Adds the lines of the moments: the set of values, what is given and its two parts, the variance
 /// and the third and fourth central moments, each corrected for what the rough mean leaves.
 fn push_moments(text: &mut String) {
     let count = f64::from(VALUES);
     let times = |factor: f64, x| product((factor, 0.0), x);
     for (set, centre) in (0_u64..).zip(black_box(VALUE_CENTRES)) {
-        let first = 1000 * (set + 1);
-        let values: Vec<f64> = numbers(first..=first + u64::from(VALUES) - 1, 2)
-            .iter()
-            .map(|x| centre + x)
-            .collect();
+        let values = values_about(set, centre);
         let sums = four_powers(&values, four_sum(&values) / count);
         let [sum_1, sum_2, _, _] = sums;
         let [left, mean_2, mean_3, mean_4] = sums.map(|sum| quotient(sum, (count, 0.0)));

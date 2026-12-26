@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. The format follows Keep a
 
 ## [Unreleased]
 
+### Added
+- tabulate a triangular factor (probes)
+
 ## [0.0.5] - 2026-12-24
 
 ### Added
